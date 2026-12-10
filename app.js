@@ -387,6 +387,19 @@ document.addEventListener("DOMContentLoaded", () => {
      sus botones, así no hay que reconstruirlas al cambiar filtros.
      El selector de orden recoloca las tarjetas sin recargar: se guarda
      el orden original al cargar para poder volver a él. */
+  // La URL guarda el catálogo que estabas viendo. No hace falta una cuenta
+  // ni usar el historial del navegador para volver desde una ficha.
+  const clavesCatalogo = ["buscar", "coleccion", "precio", "novedades", "orden"];
+  const parametrosPagina = new URLSearchParams(window.location.search);
+  const enlaceVolverCatalogo = document.querySelector(".volver-catalogo");
+  if (enlaceVolverCatalogo && parametrosPagina.get("desde") === "catalogo") {
+    const enlace = new URL("catalogo.html", window.location.href);
+    clavesCatalogo.forEach((clave) => {
+      if (parametrosPagina.has(clave)) enlace.searchParams.set(clave, parametrosPagina.get(clave));
+    });
+    enlaceVolverCatalogo.href = enlace.href;
+  }
+
   const filtroColeccion = document.querySelector("#filtro-coleccion");
   const filtroPrecio = document.querySelector("#filtro-precio");
   const filtroNovedades = document.querySelector("#filtro-novedades");
@@ -406,6 +419,28 @@ document.addEventListener("DOMContentLoaded", () => {
         botonFiltros.setAttribute("aria-expanded", String(abiertos));
       });
     }
+    const camposCatalogo = [buscadorCatalogo, filtroColeccion, filtroPrecio, filtroNovedades, ordenCatalogo];
+    const leerFiltros = () => {
+      const parametros = new URLSearchParams(window.location.search);
+      camposCatalogo.forEach((campo, indice) => {
+        if (!campo) return;
+        const valor = parametros.get(clavesCatalogo[indice]);
+        if (indice === 0) campo.value = valor || "";
+        else campo.value = Array.from(campo.options).some((opcion) => opcion.value === valor)
+          ? valor : campo.options[0].value;
+      });
+    };
+    const parametrosFiltros = () => {
+      const parametros = new URLSearchParams();
+      camposCatalogo.forEach((campo, indice) => {
+        if (!campo) return;
+        const valor = indice === 0 ? campo.value.trim() : campo.value;
+        if (valor && (indice === 0 || campo.selectedIndex !== 0)) parametros.set(clavesCatalogo[indice], valor);
+      });
+      return parametros;
+    };
+    const enlacesFichas = [...rejilla.querySelectorAll(".boton-tarjeta[href]")].map((enlace) => [enlace, enlace.href]);
+    leerFiltros();
     // Orden de fábrica de las tarjetas, para el modo "Orden original".
     const ordenOriginal = [...rejilla.querySelectorAll("[data-ficha]")];
     const compararOriginal = (a, b) => ordenOriginal.indexOf(a) - ordenOriginal.indexOf(b);
@@ -450,9 +485,23 @@ document.addEventListener("DOMContentLoaded", () => {
         const orden = comparadores[ordenCatalogo.value] || comparadores.original;
         [...rejilla.querySelectorAll("[data-ficha]")].sort(orden).forEach((tarjeta) => rejilla.appendChild(tarjeta));
       }
+      // replaceState mantiene compartible la búsqueda sin crear una entrada por tecla.
+      const parametros = parametrosFiltros();
+      const urlCatalogo = new URL(window.location.href);
+      clavesCatalogo.forEach((clave) => urlCatalogo.searchParams.delete(clave));
+      parametros.forEach((valor, clave) => urlCatalogo.searchParams.set(clave, valor));
+      if (urlCatalogo.href !== window.location.href) history.replaceState(history.state, "", urlCatalogo);
+      // Cada ficha sabe si llegaste desde el catálogo y qué filtros llevabas.
+      parametros.set("desde", "catalogo");
+      enlacesFichas.forEach(([enlace, destino]) => {
+        const urlFicha = new URL(destino);
+        urlFicha.search = parametros;
+        enlace.href = urlFicha.href;
+      });
       document.querySelector("#resultado-filtros").textContent = `${visibles} / ${Object.keys(productos).length} ${traducir("diseños de ejemplo")}`;
       document.querySelector("#sin-resultados").hidden = visibles !== 0;
     };
+    window.addEventListener("popstate", () => { leerFiltros(); filtrar(); });
     buscadorCatalogo.addEventListener("input", filtrar);
     filtroColeccion.addEventListener("change", filtrar);
     filtroPrecio.addEventListener("change", filtrar);
