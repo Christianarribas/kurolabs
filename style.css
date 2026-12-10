@@ -1438,12 +1438,11 @@ padding-left: 2rem;
 13. MOVIL Y TABLET
 =================================
 
-   En pantallas de 800px o menos: el menu pasa a ser un panel
-   flotante que abre el boton hamburguesa, desaparece el boton
-   "Explorar" y la portada se apila en una sola columna.
+   Hasta 1200px, el menú se recoge para dejar espacio al idioma,
+   los favoritos, el tema y la cesta. La portada se apila a 800px.
 */
 
-@media (max-width: 800px) {
+@media (max-width: 1200px) {
 .nav-principal {
 position: fixed;
 top: calc(var(--alto-cabecera) + 10px);
@@ -1456,6 +1455,8 @@ flex-direction: column;
 gap: 0;
 
 padding: 0 1.25rem;
+max-height: calc(100dvh - var(--alto-cabecera) - 24px);
+overflow-y: auto;
 
 border: 1px solid var(--borde-fuerte);
 border-radius: 3px;
@@ -1500,7 +1501,8 @@ display: none;
 
 .boton-menu {
 display: block;
-margin-left: auto;
+margin-left: 0;
+flex-shrink: 0;
 }
 
 .boton-menu.abierto span:first-child {
@@ -1514,7 +1516,9 @@ opacity: 0;
 .boton-menu.abierto span:last-child {
 transform: translateY(-6px) rotate(-45deg);
 }
+}
 
+@media (max-width: 800px) {
 .portada {
 min-height: auto;
 padding-top: 9rem;
@@ -2022,7 +2026,7 @@ select, .campo-contacto input, .campo-contacto textarea { width:100%; border:1px
 @media (min-width:1100px) { .rejilla-productos { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media (min-width:521px) and (max-width:1099px) { .rejilla-productos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 [data-tema="claro"] .modal-cerrar { background:var(--superficie); }
-@media (min-width:801px) { [data-tema="claro"] .nav-principal { background:transparent; } }
+@media (width > 1200px) { [data-tema="claro"] .nav-principal { background:transparent; } }
 /* El enlace a contacto no debe quedar tapado por la cabecera fija. */
 #contacto { scroll-margin-top:calc(var(--alto-cabecera) + 24px); }
 .formulario-contacto .boton-rojo { background:var(--rojo); color:#fff; border:1px solid var(--rojo); }
@@ -2793,4 +2797,39 @@ margin: 0 0 14px;
 
 @media (max-width: 800px) {
 .lore-yokai { padding: 20px; margin-top: 40px; }
+}
+
+/* En el catálogo móvil, la búsqueda queda a mano y los filtros no tapan
+   las figuras. Sin JavaScript, el botón no aparece y se ven los campos. */
+#abrir-filtros { display: none; }
+.opciones-filtros { display: contents; }
+@media (max-width: 800px) {
+  .seccion-catalogo .seccion-encabezado { margin-bottom: 24px; }
+  .seccion-catalogo .barra-catalogo { margin-bottom: 12px; }
+  .filtros-catalogo .campo-buscador { flex: 1 1 160px; min-width: 0; }
+  .filtros-catalogo.con-filtros-plegables #abrir-filtros {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: auto;
+    min-height: 44px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .filtros-catalogo.con-filtros-plegables .opciones-filtros {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    flex: 1 0 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--borde);
+  }
+  .filtros-catalogo.con-filtros-plegables:not(.filtros-abiertos) .opciones-filtros { display: none; }
+  .opciones-filtros label { min-width: 0; }
+  .opciones-filtros #restablecer-filtros { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .filtros-catalogo { gap: 10px; }
+  .filtros-catalogo.con-filtros-plegables .opciones-filtros { grid-template-columns: 1fr; }
 }

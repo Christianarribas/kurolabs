@@ -100,11 +100,14 @@
   <!-- Precios y colecciones son ejemplos, no información comercial. -->
 <!-- Los filtros no borran tarjetas: JS usa hidden para mostrar solo las que coinciden. -->
 <div class="filtros-catalogo"><label class="campo-buscador" for="buscador-catalogo">Buscar diseño<input id="buscador-catalogo" type="search" placeholder="Nombre, arma o colección…" autocomplete="off"></label>
+  <button class="boton-secundario" id="abrir-filtros" type="button" aria-controls="opciones-filtros" aria-expanded="false"><span>Filtros</span><span id="total-filtros" hidden></span></button>
+  <div class="opciones-filtros" id="opciones-filtros">
   <label for="filtro-coleccion">Colección de ejemplo<select id="filtro-coleccion"><option value="todas">Todas</option><option value="Armadura">Armadura</option><option value="Sigilo">Sigilo</option><option value="Cibernética">Cibernética</option><option value="Oni tradicional">Oni tradicional</option><option value="Yokai">Yokai</option><option value="Kamis">Kamis</option></select></label>
   <label for="filtro-precio">Precio ficticio<select id="filtro-precio"><option value="todos">Todos los precios</option><option value="sin-precio">Solo diseños sin precio</option><option value="50">Hasta 50 €</option><option value="80">Hasta 80 €</option><option value="100">Hasta 100 €</option></select></label>
   <label for="filtro-novedades">Novedades<select id="filtro-novedades"><option value="todas">Todas</option><option value="novedades">Solo novedades</option></select></label>
   <label for="orden-catalogo">Ordenar<select id="orden-catalogo"><option value="original">Orden original</option><option value="novedades">Novedades primero</option><option value="precio-asc">Precio: de menor a mayor</option><option value="precio-desc">Precio: de mayor a menor</option><option value="nombre">Nombre A-Z</option></select></label>
   <button class="boton-secundario" id="restablecer-filtros" type="button">Restablecer</button>
+  </div>
 </div>
 <p id="resultado-filtros" class="resultado-filtros" role="status">72 diseños de ejemplo</p>
 <div class="rejilla-productos">

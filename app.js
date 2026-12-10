@@ -175,6 +175,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   if (botonMenu && navPrincipal) {
+    // Al cambiar de tamaño no dejamos el menú compacto abierto.
+    window.matchMedia("(max-width: 1200px)").addEventListener("change", cerrarMenu);
     botonMenu.addEventListener("click", () => {
       const estaAbierto = navPrincipal.classList.toggle("abierto");
 
@@ -394,6 +396,16 @@ document.addEventListener("DOMContentLoaded", () => {
   let filtrar = () => {};
   if (filtroColeccion && filtroPrecio) {
     const rejilla = document.querySelector(".rejilla-productos");
+    const botonFiltros = document.querySelector("#abrir-filtros");
+    const totalFiltros = document.querySelector("#total-filtros");
+    const barraFiltros = botonFiltros?.closest(".filtros-catalogo");
+    if (botonFiltros && barraFiltros) {
+      barraFiltros.classList.add("con-filtros-plegables");
+      botonFiltros.addEventListener("click", () => {
+        const abiertos = barraFiltros.classList.toggle("filtros-abiertos");
+        botonFiltros.setAttribute("aria-expanded", String(abiertos));
+      });
+    }
     // Orden de fábrica de las tarjetas, para el modo "Orden original".
     const ordenOriginal = [...rejilla.querySelectorAll("[data-ficha]")];
     const compararOriginal = (a, b) => ordenOriginal.indexOf(a) - ordenOriginal.indexOf(b);
@@ -413,6 +425,13 @@ document.addEventListener("DOMContentLoaded", () => {
         || compararOriginal(a, b),
     };
     filtrar = () => {
+      // La cifra cuenta las opciones avanzadas activas, no el texto de búsqueda.
+      const activos = [filtroColeccion, filtroPrecio, filtroNovedades, ordenCatalogo]
+        .filter((campo) => campo && campo.selectedIndex !== 0).length;
+      if (totalFiltros) {
+        totalFiltros.hidden = activos === 0;
+        totalFiltros.textContent = activos ? `(${activos})` : "";
+      }
       let visibles = 0;
       document.querySelectorAll("[data-ficha]").forEach((tarjeta) => {
         const producto = productos[tarjeta.dataset.ficha];

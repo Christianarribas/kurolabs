@@ -1350,6 +1350,7 @@ window.idiomasKuro = (() => {
     "en": "Reset",
     "eu": "Berrezarri"
   },
+  "Filtros": {"es": "Filtros", "en": "Filters", "eu": "Iragazkiak"},
   "Buscar diseño": {
     "es": "Buscar diseño",
     "en": "Search designs",
