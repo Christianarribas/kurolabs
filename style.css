@@ -1438,11 +1438,11 @@ padding-left: 2rem;
 13. MOVIL Y TABLET
 =================================
 
-   Hasta 1200px, el menú se recoge para dejar espacio al idioma,
+   Hasta 1240px, el menú se recoge para dejar espacio al idioma,
    los favoritos, el tema y la cesta. La portada se apila a 800px.
 */
 
-@media (max-width: 1200px) {
+@media (max-width: 1240px) {
 .nav-principal {
 position: fixed;
 top: calc(var(--alto-cabecera) + 10px);
@@ -2026,7 +2026,7 @@ select, .campo-contacto input, .campo-contacto textarea { width:100%; border:1px
 @media (min-width:1100px) { .rejilla-productos { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media (min-width:521px) and (max-width:1099px) { .rejilla-productos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 [data-tema="claro"] .modal-cerrar { background:var(--superficie); }
-@media (width > 1200px) { [data-tema="claro"] .nav-principal { background:transparent; } }
+@media (width > 1240px) { [data-tema="claro"] .nav-principal { background:transparent; } }
 /* El enlace a contacto no debe quedar tapado por la cabecera fija. */
 #contacto { scroll-margin-top:calc(var(--alto-cabecera) + 24px); }
 .formulario-contacto .boton-rojo { background:var(--rojo); color:#fff; border:1px solid var(--rojo); }
@@ -2833,3 +2833,13 @@ margin: 0 0 14px;
   .filtros-catalogo { gap: 10px; }
   .filtros-catalogo.con-filtros-plegables .opciones-filtros { grid-template-columns: 1fr; }
 }
+
+/* Diario del proyecto y cuenta atrás: páginas de práctica, no anuncios. */
+.diario-proyecto { display:grid; grid-template-columns: 1.2fr 1fr; gap:32px; align-items:center; padding:28px; background:var(--superficie); border:1px solid var(--borde); }
+.diario-texto h2 { margin-bottom:18px; font-size:clamp(1.6rem,4vw,2.7rem); line-height:1.1; }
+.diario-texto p { margin:0 0 16px; color:var(--texto-suave); line-height:1.7; }
+.diario-texto .boton-secundario { display:inline-block; }
+.diario-imagen img { display:block; width:100%; height:auto; }
+.cuenta-atras-demo { grid-template-columns:minmax(0,10rem); justify-content:center; margin-bottom:1.25rem; }
+#iniciar-demo:disabled { opacity:.65; cursor:not-allowed; }
+@media (max-width: 800px) { .diario-proyecto { grid-template-columns:1fr; padding:18px; gap:20px; } }

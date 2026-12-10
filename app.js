@@ -176,7 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (botonMenu && navPrincipal) {
     // Al cambiar de tamaño no dejamos el menú compacto abierto.
-    window.matchMedia("(max-width: 1200px)").addEventListener("change", cerrarMenu);
+    window.matchMedia("(max-width: 1240px)").addEventListener("change", cerrarMenu);
     botonMenu.addEventListener("click", () => {
       const estaAbierto = navPrincipal.classList.toggle("abierto");
 
@@ -802,44 +802,36 @@ document.addEventListener("DOMContentLoaded", () => {
   dibujarFavoritos();
   dibujarEstrellas();
 
-  /* ---------- 16. Cuenta atrás del próximo drop ----------
-     FECHA FICTICIA de demostración: para probar otra, cambia la
-     línea "fechaDrop". setInterval repite el cálculo cada 1000 ms
-     (1 segundo) y escribe los números en el HTML. */
-  const cuentaAtras = document.querySelector("#cuenta-atras");
-  if (cuentaAtras) {
-    const fechaDrop = new Date("2026-11-13T20:00:00+01:00").getTime(); // fecha ficticia
-    const dropDias = document.querySelector("#drop-dias");
-    const dropHoras = document.querySelector("#drop-horas");
-    const dropMinutos = document.querySelector("#drop-minutos");
-    const dropSegundos = document.querySelector("#drop-segundos");
-    const dropEstado = document.querySelector("#drop-estado");
-    let relojDrop; // se declara antes para poder pararlo desde la función
-    /* padStart rellena con un cero a la izquierda: 7 queda "07". */
-    const dosCifras = (numero) => String(numero).padStart(2, "0");
-    const actualizarCuentaAtras = () => {
-      const restante = fechaDrop - Date.now();
-      if (restante <= 0) {
-        /* Fecha pasada: ceros y mensaje, sin números negativos. */
-        [dropDias, dropHoras, dropMinutos, dropSegundos].forEach((unidad) => { unidad.textContent = "00"; });
-        if (dropEstado) dropEstado.hidden = false;
-        clearInterval(relojDrop);
-        return;
-      }
-      const segundosTotales = Math.floor(restante / 1000);
-      dropDias.textContent = dosCifras(Math.floor(segundosTotales / 86400));
-      dropHoras.textContent = dosCifras(Math.floor((segundosTotales % 86400) / 3600));
-      dropMinutos.textContent = dosCifras(Math.floor((segundosTotales % 3600) / 60));
-      dropSegundos.textContent = dosCifras(segundosTotales % 60);
-    };
-    actualizarCuentaAtras(); // primera pasada sin esperar al segundo 1
-    relojDrop = setInterval(actualizarCuentaAtras, 1000);
+  /* ---------- 16. Cuenta atrás de demostración ----------
+     Calcula lo que falta a partir del reloj, aunque la pestaña quede en segundo plano. */
+  const iniciarDemo = document.querySelector("#iniciar-demo");
+  const dropSegundos = document.querySelector("#drop-segundos");
+  const dropEstado = document.querySelector("#drop-estado");
+  const mensajeFinDemo = "Demostración terminada. Puedes volver a iniciarla.";
+  if (iniciarDemo && dropSegundos && dropEstado) {
+    iniciarDemo.disabled = false;
+    iniciarDemo.addEventListener("click", () => {
+      const finDemo = Date.now() + 30000;
+      dropEstado.textContent = "";
+      dropSegundos.textContent = "30";
+      iniciarDemo.disabled = true;
+      const relojDemo = setInterval(() => {
+        const restantes = Math.max(0, Math.ceil((finDemo - Date.now()) / 1000));
+        dropSegundos.textContent = String(restantes).padStart(2, "0");
+        if (restantes === 0) {
+          clearInterval(relojDemo);
+          iniciarDemo.disabled = false;
+          dropEstado.textContent = traducir(mensajeFinDemo);
+        }
+      }, 250);
+    });
   }
 
   // Cambiar idioma no borra la cesta ni los filtros; solo vuelve a dibujar sus textos.
   document.addEventListener("idioma-cambiado", () => {
     actualizarProductos();
     cerrarMenu();
+    if (dropEstado?.textContent) dropEstado.textContent = traducir(mensajeFinDemo);
     actualizarTema();
     dibujarCesta();
     filtrar();
